@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>超能搜 — 影视音乐资源聚合导航</title>
+<meta name="description" content="超能搜聚合抱布贸丝、猪猪网盘、歌曲海等资源站点，一站式搜索影视、音乐、书籍网盘资源，夸克网盘链接直达。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: oklch(0.135 0.01 260);
+    --surface: oklch(0.175 0.01 260);
+    --surface-raised: oklch(0.22 0.012 260);
+    --border: oklch(0.26 0.01 260);
+    --border-light: oklch(0.30 0.01 260);
+    --text: oklch(0.93 0 0);
+    --text-secondary: oklch(0.66 0.012 260);
+    --text-muted: oklch(0.46 0.012 260);
+    --accent: oklch(0.73 0.19 30);
+    --accent-2: oklch(0.68 0.16 200);
+    --green: oklch(0.67 0.17 158);
+    --purple: oklch(0.62 0.16 320);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-lg: 24px;
+    --ease: cubic-bezier(0.23, 0.62, 0.36, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+  }
+  .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+  a { color: inherit; text-decoration: none; }
+
+  /* ── Hero ──────────────── */
+  .hero { padding: 80px 0 48px; text-align: center; }
+  .logo {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(2.25rem, 5vw, 3.25rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .logo span { color: var(--accent); }
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-bottom: 36px;
+  }
+
+  /* ── Search ────────────── */
+  .search-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 7px 7px 7px 22px;
+    transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+  }
+  .search-wrap:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 5px oklch(0.73 0.19 30 / 0.12);
+  }
+  .search-input {
+    flex: 1; background: none; border: none; outline: none;
+    font-size: 1rem; color: var(--text); font-family: inherit;
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-btn {
+    flex-shrink: 0; padding: 12px 26px;
+    background: var(--accent); color: #000;
+    border: none; border-radius: 14px;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: background 0.2s var(--ease), transform 0.15s var(--ease);
+    white-space: nowrap;
+  }
+  .search-btn:hover { background: oklch(0.78 0.19 30); }
+  .search-btn:active { transform: scale(0.96); }
+
+  .search-engines {
+    display: none;
+    max-width: 640px;
+    margin: 10px auto 0;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .search-engines.show { display: flex; }
+  .engine-btn {
+    padding: 9px 18px; border-radius: 20px;
+    font-size: 0.82rem; font-weight: 500; cursor: pointer;
+    border: 1px solid var(--border-light); background: var(--surface);
+    color: var(--text-secondary); font-family: inherit;
+    transition: all 0.2s var(--ease);
+  }
+  .engine-btn:hover { border-color: var(--accent); color: var(--accent); background: oklch(0.73 0.19 30 / 0.08); }
+
+  /* ── Hot Tags ──────────── */
+  .hot-tags { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
+  .hot-tag {
+    padding: 7px 18px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; font-size: 0.8rem; color: var(--text-secondary);
+    cursor: pointer; transition: all 0.2s var(--ease); font-family: inherit;
+  }
+  .hot-tag:hover { border-color: var(--accent); color: var(--accent); background: oklch(0.73 0.19 30 / 0.08); }
+
+  /* ── Ad Banner ─────────── */
+  .ad-banner {
+    max-width: 728px; margin: 32px auto 0; padding: 18px 24px;
+    background: var(--surface); border: 1px dashed var(--border-light);
+    border-radius: var(--radius); text-align: center;
+    color: var(--text-muted); font-size: 0.78rem;
+    min-height: 90px; display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── Sections ──────────── */
+  .section { padding: 56px 0; }
+  .section-header { margin-bottom: 28px; }
+  .section-title {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .section-sub { font-size: 0.9rem; color: var(--text-muted); margin-top: 4px; }
+
+  /* ── Site Cards ────────── */
+  .site-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .site-card {
+    padding: 24px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+    display: flex; gap: 16px; align-items: flex-start;
+  }
+  .site-card:hover { border-color: var(--border-light); background: var(--surface-raised); }
+  .site-icon {
+    width: 48px; height: 48px; border-radius: var(--radius-sm); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+  }
+  .site-icon.movie { background: oklch(0.73 0.19 30 / 0.12); color: var(--accent); }
+  .site-icon.music { background: var(--green); color: #000; background: oklch(0.67 0.17 158 / 0.15); color: var(--green); }
+  .site-name { font-weight: 600; font-size: 1rem; margin-bottom: 2px; }
+  .site-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+  .site-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .site-tag {
+    padding: 3px 10px; border-radius: 5px; font-size: 0.7rem; font-weight: 500;
+    background: oklch(0.73 0.19 30 / 0.08); color: var(--accent);
+  }
+
+  /* ── Hot Picks ─────────── */
+  .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .pick-card {
+    padding: 20px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); transition: all 0.2s var(--ease);
+    cursor: pointer;
+  }
+  .pick-card:hover { border-color: var(--border-light); background: var(--surface-raised); }
+  .pick-title {
+    font-weight: 600; font-size: 0.95rem; margin-bottom: 6px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pick-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 10px; display: flex; gap: 12px; align-items: center; }
+  .pick-link {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 6px 16px; border-radius: 8px; font-size: 0.78rem; font-weight: 600;
+    background: oklch(0.73 0.19 30 / 0.1); color: var(--accent);
+    border: 1px solid oklch(0.73 0.19 30 / 0.18);
+    transition: all 0.2s var(--ease);
+  }
+  .pick-link:hover { background: var(--accent); color: #000; }
+
+  /* ── Quark CTA ─────────── */
+  .quark-cta {
+    padding: 40px 36px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); text-align: center;
+    background: linear-gradient(135deg, oklch(0.19 0.015 260), oklch(0.21 0.02 260));
+  }
+  .quark-cta h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.35rem; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.02em;
+  }
+  .quark-cta p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 20px; }
+  .quark-btn {
+    display: inline-block; padding: 14px 36px;
+    background: var(--accent); color: #000;
+    border-radius: 14px; font-weight: 700; font-size: 0.95rem;
+    transition: background 0.2s var(--ease), transform 0.15s var(--ease);
+  }
+  .quark-btn:hover { background: oklch(0.78 0.19 30); transform: translateY(-2px); }
+
+  /* ── FAQ ───────────────── */
+  .faq-list { max-width: 700px; }
+  .faq-item {
+    padding: 20px 0; border-bottom: 1px solid var(--border);
+  }
+  .faq-q { font-weight: 600; font-size: 0.95rem; margin-bottom: 6px; }
+  .faq-a { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.7; }
+
+  /* ── Footer ────────────── */
+  footer {
+    padding: 40px 0; border-top: 1px solid var(--border);
+    text-align: center; color: var(--text-muted); font-size: 0.8rem;
+  }
+  footer a { color: var(--text-secondary); }
+  footer a:hover { color: var(--accent); }
+
+  /* ── Toast ─────────────── */
+  .toast {
+    position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: var(--surface-raised); border: 1px solid var(--border-light);
+    color: var(--text); padding: 12px 24px; border-radius: var(--radius);
+    font-size: 0.85rem; z-index: 999; opacity: 0; transition: all 0.3s var(--ease);
+    pointer-events: none; font-family: inherit;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── Responsive ────────── */
+  @media (max-width: 640px) {
+    .hero { padding: 48px 0 36px; }
+    .search-wrap { padding: 5px 5px 5px 16px; border-radius: var(--radius); }
+    .search-btn { padding: 10px 18px; font-size: 0.82rem; border-radius: var(--radius-sm); }
+    .section { padding: 40px 0; }
+    .site-grid, .pick-grid { grid-template-columns: 1fr; }
+    .quark-cta { padding: 28px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ═══ Hero ═══ -->
+  <header class="hero">
+    <h1 class="logo">超能<span>搜</span></h1>
+    <p class="hero-sub">影视 · 音乐 · 资源聚合导航 — 夸克网盘链接直达</p>
+
+    <div class="search-wrap">
+      <input class="search-input" type="text" id="q" placeholder="输入片名、歌手…选择站点搜索" autocomplete="off">
+      <button class="search-btn" id="searchBtn" aria-label="搜索">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="display:block"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </button>
+    </div>
+    <div class="search-engines" id="engines">
+      <button class="engine-btn" data-url="https://baobumaosi.com/?s={q}">抱布贸丝 · 影视</button>
+      <button class="engine-btn" data-url="https://www.pigwp.com/index.php?m=home&c=Search&a=lists&keywords={q}&lang=cn">猪猪网盘 · 影视</button>
+      <button class="engine-btn" data-url="https://www.gequhai.com/s/{q}">歌曲海 · 音乐</button>
+    </div>
+
+    <div class="hot-tags">
+      <span class="hot-tag">庆余年</span>
+      <span class="hot-tag">周杰伦</span>
+      <span class="hot-tag">三体</span>
+      <span class="hot-tag">流浪地球</span>
+      <span class="hot-tag">Taylor Swift</span>
+      <span class="hot-tag">权力的游戏</span>
+      <span class="hot-tag">仙逆</span>
+      <span class="hot-tag">Python深度学习</span>
+    </div>
+  </header>
+
+  <!-- ═══ Ad Top ═══ -->
+  <div class="ad-banner" id="ad-top">
+    🚀 广告位 — <a href="https://pan.quark.cn/" target="_blank" rel="nofollow" style="color:var(--accent);text-decoration:underline;">夸克网盘免费扩容1TB →</a>
+  </div>
+
+  <!-- ═══ Resource Sites ═══ -->
+  <section class="section" id="sites">
+    <div class="section-header">
+      <h2 class="section-title">资源站点导航</h2>
+      <p class="section-sub">收录优质影视、音乐、书籍资源站，点击直达</p>
+    </div>
+    <div class="site-grid">
+      <!-- 抱布贸丝 -->
+      <a class="site-card" href="https://baobumaosi.com/" target="_blank" rel="nofollow">
+        <div class="site-icon movie">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="2" width="20" height="20" rx="2.18"/><path d="M7 2v20M17 2v20M2 12h20M2 7h5M2 17h5M17 17h5M17 7h5"/></svg>
+        </div>
+        <div>
+          <div class="site-name">抱布贸丝</div>
+          <div class="site-desc">夸克网盘资源为主，百度/迅雷网盘为辅，海量电影电视剧资源</div>
+          <div class="site-tags"><span class="site-tag">影视</span><span class="site-tag">夸克网盘</span><span class="site-tag">国产剧</span></div>
+        </div>
+      </a>
+      <!-- 猪猪网盘 -->
+      <a class="site-card" href="https://www.zhuwp.com/" target="_blank" rel="nofollow">
+        <div class="site-icon movie">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </div>
+        <div>
+          <div class="site-name">猪猪网盘</div>
+          <div class="site-desc">4K影视专区，豆瓣高分系列，短剧综艺动漫全覆盖</div>
+          <div class="site-tags"><span class="site-tag">影视</span><span class="site-tag">4K专区</span><span class="site-tag">豆瓣高分</span></div>
+        </div>
+      </a>
+      <!-- 歌曲海 -->
+      <a class="site-card" href="https://www.gequhai.com/" target="_blank" rel="nofollow">
+        <div class="site-icon music">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        </div>
+        <div>
+          <div class="site-name">歌曲海</div>
+          <div class="site-desc">高品质音乐下载，热门榜/歌手榜/抖音榜，支持歌词下载</div>
+          <div class="site-tags"><span class="site-tag">音乐</span><span class="site-tag">高品质</span><span class="site-tag">多榜单</span></div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ═══ Hot Picks ═══ -->
+  <section class="section" id="picks">
+    <div class="section-header">
+      <h2 class="section-title">热门资源精选</h2>
+      <p class="section-sub">手选优质资源，点击复制夸克网盘链接</p>
+    </div>
+    <div class="pick-grid" id="pickGrid">
+      <!-- Filled by JS -->
+    </div>
+  </section>
+
+  <!-- ═══ Quark CTA ═══ -->
+  <section class="section">
+    <div class="quark-cta">
+      <h3>🎁 夸克网盘免费扩容 1TB</h3>
+      <p>新用户注册免费领 1TB 空间，保存资源、在线播放、高速下载</p>
+      <a class="quark-btn" href="https://pan.quark.cn/" target="_blank" rel="nofollow">立即领取 →</a>
+    </div>
+  </section>
+
+  <!-- ═══ Ad Bottom ═══ -->
+  <div class="ad-banner" id="ad-bottom">
+    📢 广告位 — 联系合作
+  </div>
+
+  <!-- ═══ FAQ ═══ -->
+  <section class="section">
+    <div class="section-header">
+      <h2 class="section-title">常见问题</h2>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <div class="faq-q">怎么使用这个网站？</div>
+        <div class="faq-a">在搜索框输入片名或歌手名，选择下方出现的资源站点，即可跳转到对应站点的搜索结果页。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">资源下载需要付费吗？</div>
+        <div class="faq-a">本网站完全免费，只提供资源站点导航。资源站内的内容均来自网盘用户分享，请自行判断版权和使用范围。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">夸克网盘怎么用？</div>
+        <div class="faq-a">下载夸克APP或访问 pan.quark.cn 注册账号，复制网盘链接后打开夸克APP即可保存文件。</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">有想要的资源找不到怎么办？</div>
+        <div class="faq-a">试试换个关键词搜索，或直接访问上方收录的资源站点浏览最新更新。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ Footer ═══ -->
+  <footer>
+    <p>超能搜 © 2026 — 资源聚合导航 | 本站不存储任何文件，所有资源均来自第三方网盘分享</p>
+    <p style="margin-top:6px;"><a href="mailto:">联系合作</a> · <a href="#">回到顶部</a></p>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const $ = s => document.querySelector(s);
+
+  // ── Hot picks data ──
+  const hotPicks = [
+    { title: "庆余年 全2季 4K收藏版", meta: "古装/剧情 · 张若昀 李沁 陈道明", link: "https://pan.quark.cn/s/7f5e0cc044e6?pwd=UkNr", source: "猪猪网盘" },
+    { title: "权力的游戏 1-8季合集 4K", meta: "史诗奇幻 · 无删减版 · 4K+1080P", link: "https://pan.quark.cn/s/3eec83ae3bad", source: "抱布贸丝" },
+    { title: "周星驰电影精选合集 50部", meta: "4K蓝光REMUX · 杜比视界", link: "https://pan.quark.cn/s/1ddc9bafaa59", source: "抱布贸丝" },
+    { title: "仙逆 4K 更至139集+剧场版", meta: "国漫 · 4K臻彩视听", link: "https://pan.quark.cn/s/f4c2ff71cbb2", source: "抱布贸丝" },
+    { title: "周杰伦 无损FLAC全集", meta: "FLAC · 24bit · 含全部专辑", link: "https://www.gequhai.com/s/周杰伦", source: "歌曲海" },
+    { title: "三体 电视剧+动画+有声书", meta: "国产科幻 · 多版本合集", link: "https://pan.quark.cn/s/050794a17364", source: "抱布贸丝" },
+    { title: "流浪地球 1+2 4K合集", meta: "科幻 · 吴京 刘德华 · 4K原盘", link: "https://pan.quark.cn/s/434dd0744dbc", source: "抱布贸丝" },
+    { title: "Taylor Swift 全专辑Hi-Res", meta: "流行 · 母带级音质 · DSD", link: "https://www.gequhai.com/s/Taylor%20Swift", source: "歌曲海" },
+    { title: "斗破苍穹年番 4K 合集", meta: "国漫 · 持续更新 · 4K画质", link: "https://pan.quark.cn/s/0e3d99539973", source: "抱布贸丝" },
+    { title: "林正英僵尸电影大全 59部", meta: "经典港片 · 1080P修复", link: "https://pan.quark.cn/s/16bad01088d7", source: "抱布贸丝" },
+    { title: "DeepSeek AI资源合集", meta: "AI大模型 · 教程资料包", link: "https://pan.quark.cn/s/1376709829e8", source: "抱布贸丝" },
+    { title: "豆瓣高分韩剧精选合集", meta: "韩剧 · 4K · 高分必看", link: "https://pan.quark.cn/s/45743fb32876", source: "抱布贸丝" },
+  ];
+
+  function renderPicks() {
+    const grid = $('#pickGrid');
+    grid.innerHTML = hotPicks.map(p => `
+      <div class="pick-card" onclick="copyAndGo('${p.link.replace(/'/g, "\\'")}', this)" title="点击复制链接">
+        <div class="pick-title">${esc(p.title)}</div>
+        <div class="pick-meta">
+          <span>${esc(p.meta)}</span>
+          <span style="color:var(--accent);font-size:0.7rem;font-weight:600">${esc(p.source)}</span>
+        </div>
+        <span class="pick-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          复制链接
+        </span>
+      </div>
+    `).join('');
+  }
+
+  function copyAndGo(link, el) {
+    navigator.clipboard.writeText(link).then(() => {
+      const btn = el.querySelector('.pick-link');
+      const orig = btn.textContent;
+      btn.textContent = '已复制 ✓';
+      showToast('夸克链接已复制！打开夸克APP即可保存');
+      setTimeout(() => { btn.innerHTML = orig; }, 1500);
+    });
+  }
+
+  // ── Search engines ──
+  const enginesEl = $('#engines');
+  const qInput = $('#q');
+
+  qInput.addEventListener('input', () => {
+    enginesEl.classList.toggle('show', qInput.value.trim().length > 0);
+  });
+  qInput.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && qInput.value.trim()) {
+      // Default: search first engine
+      const first = enginesEl.querySelector('.engine-btn');
+      if (first) searchEngine(first.dataset.url);
+    }
+  });
+  $('#searchBtn').addEventListener('click', () => {
+    const q = qInput.value.trim();
+    if (!q) return;
+    if (!enginesEl.classList.contains('show')) {
+      enginesEl.classList.add('show');
+    }
+  });
+
+  enginesEl.addEventListener('click', e => {
+    const btn = e.target.closest('.engine-btn');
+    if (!btn) return;
+    searchEngine(btn.dataset.url);
+  });
+
+  function searchEngine(urlTpl) {
+    const q = qInput.value.trim();
+    if (!q) return;
+    const url = urlTpl.replace('{q}', encodeURIComponent(q));
+    window.open(url, '_blank');
+  }
+
+  // ── Hot tags ──
+  document.querySelectorAll('.hot-tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+      qInput.value = tag.textContent;
+      enginesEl.classList.add('show');
+      // Auto-search first engine after 300ms
+      setTimeout(() => {
+        const first = enginesEl.querySelector('.engine-btn');
+        if (first) searchEngine(first.dataset.url);
+      }, 300);
+    });
+  });
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._timeout);
+    t._timeout = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function esc(s) {
+    const d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  // ── Init ──
+  renderPicks();
+
+  // Click outside search to hide engines
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search-wrap') && !e.target.closest('.search-engines')) {
+      enginesEl.classList.remove('show');
+    }
+  });
+</script>
+
+</body>
+</html>
